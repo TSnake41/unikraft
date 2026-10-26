@@ -21,6 +21,7 @@ menuconfig PLAT_XEN
 	imply LIBBLKFRONT if LIBUKBLKDEV
 	imply LIBXENCONS if LIBUKCONSOLE
 	imply LIBXENEMGCONS if ARCH_ARM_32
+	imply LIBUKRANDOM_LCPU if LIBUKRANDOM
 	help
 		Create a Unikraft image that runs as a Xen guest
 
