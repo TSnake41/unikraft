@@ -37,15 +37,25 @@ PHDRS
 	text PT_LOAD FLAGS(PHDRS_PF_RX);
 	rodata PT_LOAD FLAGS(PHDRS_PF_R);
 	data PT_LOAD;
+#if CONFIG_XEN_PVH
+	note PT_NOTE FLAGS(PHDRS_PF_R);
+#endif /* CONFIG_XEN_PVH */
 	tls PT_TLS;
 	tls_load PT_LOAD;
 	stack PT_GNU_STACK FLAGS(PHDRS_PF_RW);
 }
 
+#if CONFIG_XEN_PVH
+/* PVH guests are loaded at their physical address with paging disabled */
+#define BASE_ADDR 0x100000
+#else /* !CONFIG_XEN_PVH */
+#define BASE_ADDR 0x0
+#endif /* !CONFIG_XEN_PVH */
+
 ENTRY(_libxenplat_start)
 SECTIONS
 {
-	. = 0x0;
+	. = BASE_ADDR;
 
 	_base_addr = .;		/* Symbol to represent the load base address */
 
@@ -57,8 +67,12 @@ SECTIONS
 
 	_text = .;			/* Text and read-only data */
 	.text : {
+		KEEP (*(.data.boot))
+		KEEP (*(.data.boot.*))
 		*(.text.boot)
+		*(.text.boot.*)
 		*(.text)
+		*(.text.*)
 		*(.gnu.warning)
 	} :text = 0x2000
 
@@ -67,6 +81,26 @@ SECTIONS
 	. = ALIGN(__PAGE_SIZE);
 
 	_rodata = .;
+#if CONFIG_XEN_PVH
+	/* Xen ELF notes */
+	.note.Xen : {
+		KEEP (*(.note.Xen))
+		/* XEN_ELFNOTE_PHYS32_ENTRY: 32-bit PVH entry point. It is
+		 * emitted here because the absolute address of the entry
+		 * cannot be relocated from assembly in a static-PIE.
+		 */
+		LONG(4)			/* namesz */
+		LONG(4)			/* descsz */
+		LONG(18)		/* type: XEN_ELFNOTE_PHYS32_ENTRY */
+		BYTE(0x58) BYTE(0x65) BYTE(0x6e) BYTE(0x00) /* name: "Xen" */
+		LONG(ABSOLUTE(_libxenplat_start))
+	} :rodata :note
+	/* Keep other notes out of the PT_NOTE segment (different alignment) */
+	.note.gnu.property : {
+		*(.note.gnu.property)
+	} :rodata
+#endif /* CONFIG_XEN_PVH */
+
 	.rodata : {
 		*(.rodata)
 		*(.rodata.*)

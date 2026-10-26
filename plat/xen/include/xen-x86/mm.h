@@ -48,6 +48,7 @@
 #endif
 
 #include <uk/paging.h>
+#include <uk/assert.h>
 
 #define PAGE_SIZE UK_PAGING_PAGE_SIZE
 #define PAGE_SHIFT UK_PAGING_PAGE_SHIFT
@@ -178,12 +179,38 @@ typedef unsigned long pgentry_t;
 typedef unsigned long paddr_t;
 typedef unsigned long maddr_t;
 
-extern pgentry_t *pt_base;
 #ifdef XEN_PARAVIRT
+extern pgentry_t *pt_base;
 extern unsigned long *phys_to_machine_mapping;
-#endif
-
 extern unsigned long mfn_zero;
+#else /* !XEN_PARAVIRT */
+/*
+ * PVH guests use an auto-translated physmap: Xen takes care of the
+ * guest-physical to machine translation, so that frame numbers handed to the
+ * hypervisor and to backends are guest-physical frame numbers.
+ */
+#define pfn_to_mfn(_pfn)           ((unsigned long)(_pfn))
+#define mfn_to_pfn(_mfn)           ((unsigned long)(_mfn))
+
+/*
+ * Returns a virtual address of a guest-physical address that is not part
+ * of the memory managed by Unikraft (e.g., the Xenstore or console rings).
+ */
+static inline __vaddr_t xen_pvh_paddr_to_vaddr(__paddr_t paddr)
+{
+#if CONFIG_LIBUKPAGING
+	/* The direct-mapped area spans the whole physical memory, both in the
+	 * boot page table and the page table set up by the paging API
+	 */
+	return (__vaddr_t)paddr + UK_PAL_DIRECTMAP_AREA_START;
+#else /* !CONFIG_LIBUKPAGING */
+	/* The boot page table identity-maps the first 4 GiB */
+	UK_ASSERT(paddr < 0x100000000UL);
+	return (__vaddr_t)paddr;
+#endif /* !CONFIG_LIBUKPAGING */
+}
+#endif /* !XEN_PARAVIRT */
+
 static __inline__ maddr_t phys_to_machine(paddr_t phys)
 {
 	maddr_t machine = pfn_to_mfn(phys >> PAGE_SHIFT);
@@ -198,10 +225,17 @@ static __inline__ paddr_t machine_to_phys(maddr_t machine)
 	return phys;
 }
 
+#ifdef XEN_PARAVIRT
 #define VIRT_START                 ((unsigned long)(__TEXT))
 
 #define to_phys(x)                 ((unsigned long)(x)-VIRT_START)
 #define to_virt(x)                 ((void *)((unsigned long)(x)+VIRT_START))
+#else /* !XEN_PARAVIRT */
+#define to_phys(x)						\
+	((unsigned long)uk_paging_virt_to_phys((__vaddr_t)(x)))
+#define to_virt(x)						\
+	((void *)xen_pvh_paddr_to_vaddr((__paddr_t)(x)))
+#endif /* !XEN_PARAVIRT */
 
 #define virt_to_pfn(_virt)         (PFN_DOWN(to_phys(_virt)))
 #define virt_to_mfn(_virt)         (pfn_to_mfn(virt_to_pfn(_virt)))
@@ -210,6 +244,7 @@ static __inline__ paddr_t machine_to_phys(maddr_t machine)
 #define mfn_to_virt(_mfn)          (to_virt(mfn_to_pfn(_mfn) << PAGE_SHIFT))
 #define pfn_to_virt(_pfn)          (to_virt((_pfn) << PAGE_SHIFT))
 
+#ifdef XEN_PARAVIRT
 /* Pagetable walking. */
 #define pte_to_mfn(_pte)           (((_pte) & (PADDR_MASK&PAGE_MASK)) >> L1_PAGETABLE_SHIFT)
 #define pte_to_virt(_pte)          to_virt(mfn_to_pfn(pte_to_mfn(_pte)) << PAGE_SHIFT)
@@ -235,6 +270,10 @@ static __inline__ paddr_t machine_to_phys(maddr_t machine)
 	virtual_to_l1(__virt0)[l1_table_offset(__virt0)]; \
 })
 #define virtual_to_mfn(_virt)	   pte_to_mfn(virtual_to_pte(_virt))
+#else /* !XEN_PARAVIRT */
+/* virt_to_mfn() already walks the page table for any mapped address */
+#define virtual_to_mfn(_virt)	   virt_to_mfn(_virt)
+#endif /* !XEN_PARAVIRT */
 
 void *map_frames_ex(const unsigned long *mfns, unsigned long n,
 		unsigned long stride, unsigned long incr,

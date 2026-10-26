@@ -31,8 +31,12 @@
 #include <common/hypervisor.h>
 #include <xen-x86/mm.h>
 #include <xen-x86/hypercall.h>
+#include <xen/memory.h>
+#include <uk/assert.h>
+#include <uk/essentials.h>
 
 
+#ifdef XEN_PARAVIRT
 grant_entry_v1_t *gnttab_arch_init(int grant_frames_num)
 {
 	grant_entry_v1_t *gnte = NULL;
@@ -59,3 +63,38 @@ grant_entry_v1_t *gnttab_arch_init(int grant_frames_num)
 out:
 	return gnte;
 }
+#else /* !XEN_PARAVIRT */
+/* NOTE: Must be in sync with NR_GRANT_FRAMES */
+#define PVH_MAX_GRANT_FRAMES	4
+
+/* Guest-physical frames where the grant table frames get mapped. Their
+ * original backing RAM pages are given back to the hypervisor.
+ */
+static grant_entry_v1_t gnttab_frames[PVH_MAX_GRANT_FRAMES]
+	[UK_PAGING_PAGE_SIZE / sizeof(grant_entry_v1_t)]
+	__align(UK_PAGING_PAGE_SIZE);
+
+grant_entry_v1_t *gnttab_arch_init(int grant_frames_num)
+{
+	struct xen_add_to_physmap xatp;
+	int i, rc;
+
+	UK_ASSERT(grant_frames_num <= PVH_MAX_GRANT_FRAMES);
+
+	for (i = 0; i < grant_frames_num; i++) {
+		xatp.domid = DOMID_SELF;
+		xatp.size = 0;
+		xatp.space = XENMAPSPACE_grant_table;
+		xatp.idx = i;
+		xatp.gpfn = virt_to_pfn(gnttab_frames[i]);
+
+		rc = HYPERVISOR_memory_op(XENMEM_add_to_physmap, &xatp);
+		if (rc) {
+			uk_pr_err("Failed to map grant frame %d: %d\n", i, rc);
+			return NULL;
+		}
+	}
+
+	return gnttab_frames[0];
+}
+#endif /* !XEN_PARAVIRT */

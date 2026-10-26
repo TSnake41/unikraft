@@ -2,10 +2,8 @@ menuconfig PLAT_XEN
 	bool "Xen guest image"
 	default n
 	depends on (ARCH_X86_64 || ARCH_ARM_64)
-	select PLAT_XEN_X86_64 if ARCH_X86_64
 	select PLAT_XEN_ARM64 if ARCH_ARM_64
 	select HAVE_XENBUS
-	imply XEN_PV_BUILD_P2M
 	select LIBXENHEADERS
 	select LIBUKDEBUG
 	select LIBUKBOOT
@@ -23,6 +21,36 @@ menuconfig PLAT_XEN
 	imply LIBBLKFRONT if LIBUKBLKDEV
 	imply LIBXENCONS if LIBUKCONSOLE
 	imply LIBXENEMGCONS if ARCH_ARM_32
+	help
+		Create a Unikraft image that runs as a Xen guest
+
+if (PLAT_XEN)
+choice
+	prompt "Guest type"
+	depends on ARCH_X86_64
+	default XEN_PVH
+	help
+		Select the virtualization mode of the x86_64 Xen guest.
+
+config XEN_PVH
+	bool "PVH"
+	depends on !HAVE_SMP
+	select LIBUKALLOC
+	select LIBUKATOMIC
+	select HAVE_PAGING
+	select LIBUKPLAT_NATIVE_PAL
+	select LIBUKPLAT_NATIVE_PAGING if LIBUKPAGING
+	select LIBUKPLAT_NATIVE_LCPU_PM if LIBUKLCPU
+	help
+		Hardware-assisted guest without emulated devices, booted
+		through the PVH boot protocol (Xen >= 4.10). The CPU runs
+		in native mode, which enables paging, binary system call
+		handling and thus binary compatibility. Paravirtualized
+		devices (e.g., netfront, blkfront, console) are used for I/O.
+
+config XEN_PV
+	bool "PV"
+	imply XEN_PV_BUILD_P2M
 	select LIBUKPLAT_NATIVE
 	select LIBUKPLAT_NATIVE_ADDR
 	select LIBUKPLAT_NATIVE_ECTX
@@ -30,18 +58,10 @@ menuconfig PLAT_XEN
 	select LIBUKPLAT_NATIVE_PT
 	select LIBUKPLAT_NATIVE_SYSCTX
 	help
-		Create a Unikraft image that runs as a Xen guest
-
-if (PLAT_XEN)
-# Hidden options for pulling platform dependencies depending on arch
-config PLAT_XEN_X86_64
-	bool
-	select LIBUKPLAT_NATIVE
-	select LIBUKPLAT_NATIVE_ADDR
-	select LIBUKPLAT_NATIVE_ECTX
-	select LIBUKPLAT_NATIVE_PAGE
-	select LIBUKPLAT_NATIVE_PT
-	select LIBUKPLAT_NATIVE_SYSCTX
+		Fully paravirtualized guest. Does not require hardware
+		virtualization support, but does not support paging nor
+		binary system call handling.
+endchoice
 
 config PLAT_XEN_ARM64
 	bool
@@ -54,17 +74,6 @@ config PLAT_XEN_ARM64
 	select LIBUKPLAT_NATIVE_PT
 	select LIBUKPLAT_NATIVE_SYSCTX
 	select LIBUKSMCCC
-
-# Invisible option to switch between PV and PVH mode
-config XEN_HVMLITE
-	bool
-	default n if (ARCH_X86_64 || ARCH_X86_32)
-	default y
-
-config XEN_PV
-	bool
-	default n if XEN_HVMLITE
-	default y
 
 config XEN_PV_BUILD_P2M
 	bool "Create p2m table"

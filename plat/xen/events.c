@@ -325,6 +325,7 @@ inline void mask_evtchn(evtchn_port_t port)
 	uk_set_bit(port, &s->evtchn_mask[0]);
 }
 
+#ifdef XEN_PARAVIRT
 inline void unmask_evtchn(evtchn_port_t port)
 {
 	shared_info_t *s = HYPERVISOR_shared_info;
@@ -347,6 +348,27 @@ inline void unmask_evtchn(evtchn_port_t port)
 			uk_plat_xen_irqs_handle_pending();
 	}
 }
+#else /* !XEN_PARAVIRT */
+inline void unmask_evtchn(evtchn_port_t port)
+{
+	shared_info_t *s = HYPERVISOR_shared_info;
+	struct evtchn_unmask op = { .port = port };
+
+	/* The mask must be cleared before checking for pending events to avoid
+	 * missing an event that becomes pending in the meantime.
+	 */
+	uk_clear_bit(port, &s->evtchn_mask[0]);
+	if (likely(!uk_test_bit(port, &s->evtchn_pending[0])))
+		return;
+
+	/* The event became pending while it was masked. Let the hypervisor
+	 * unmask it so that it re-triggers the upcall: EVTCHNOP_unmask only
+	 * does so if the mask bit is set.
+	 */
+	uk_set_bit(port, &s->evtchn_mask[0]);
+	HYPERVISOR_event_channel_op(EVTCHNOP_unmask, &op);
+}
+#endif /* !XEN_PARAVIRT */
 
 inline void clear_evtchn(evtchn_port_t port)
 {

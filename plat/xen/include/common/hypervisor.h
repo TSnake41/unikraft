@@ -41,4 +41,9 @@
 
 extern struct shared_info *HYPERVISOR_shared_info;
 
+struct uk_lcpu_regs;
+
+/* Handles all pending event channels */
+void do_hypervisor_callback(struct uk_lcpu_regs *regs);
+
 #endif /* __HYPERVISOR_H__ */

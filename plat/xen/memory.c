@@ -45,14 +45,18 @@
 #include <xen-arm/mm.h>
 #endif
 
+#ifndef CONFIG_XEN_PVH
 void mm_init(void)
 {
 	arch_mm_init(ukplat_memallocator_get());
 }
+#endif /* !CONFIG_XEN_PVH */
 
 int _ukplat_mem_mappings_init(void)
 {
+#ifndef CONFIG_XEN_PVH
 	mm_init();
+#endif /* !CONFIG_XEN_PVH */
 #ifdef CONFIG_LIBXENGNTTAB
 	/* TODO: Move `gnttab_init()` to (early) ctortab */
 	gnttab_init();

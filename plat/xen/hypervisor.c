@@ -82,6 +82,7 @@ void do_hypervisor_callback(struct uk_lcpu_regs *regs)
 	in_callback = 0;
 }
 
+#ifdef XEN_PARAVIRT
 void uk_plat_xen_irqs_handle_pending(void)
 {
 #ifdef XEN_HAVE_PV_UPCALL_MASK
@@ -107,3 +108,4 @@ void uk_plat_xen_irqs_handle_pending(void)
 #endif
 	};
 }
+#endif /* XEN_PARAVIRT */
