@@ -19,7 +19,9 @@
 #include <uk/plat/console.h>
 #include <uk/assert.h>
 #include <uk/essentials.h>
+#if CONFIG_LIBUKINTCTLR
 #include <uk/intctlr.h>
+#endif /* CONFIG_LIBUKINTCTLR */
 
 #include <uk/lcpu.h>
 #include <uk/plat/common/sections.h>
@@ -141,10 +143,12 @@ void _ukplat_entry(struct ukplat_bootinfo *bi)
 	/* Execute ealry init */
 	uk_boot_early_init(bi);
 
+#if CONFIG_LIBUKINTCTLR
 	/* Initialize IRQ controller */
 	rc = uk_intctlr_probe();
 	if (unlikely(rc))
 		UK_CRASH("Interrupt controller init failed: %d\n", rc);
+#endif /* CONFIG_LIBUKINTCTLR */
 
 #if CONFIG_HAVE_SMP
 	rc = uk_lcpu_mp_init(CONFIG_LIBUKLCPU_RUN_IRQ,

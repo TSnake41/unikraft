@@ -19,8 +19,8 @@
  * CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
  */
 
-#ifndef __KVM_SERIAL_CONSOLE__
-#define __KVM_SERIAL_CONSOLE__
+#ifndef __PLAT_COMMON_X86_SERIAL_CONSOLE_H__
+#define __PLAT_COMMON_X86_SERIAL_CONSOLE_H__
 
 #define COM1 0x3f8
 
@@ -49,4 +49,4 @@
 #define DLAB 0x80
 #define PROT 0x03 /* 8N1 (8 bits, no parity, one stop bit) */
 
-#endif /* __KVM_SERIAL_CONSOLE__ */
+#endif /* __PLAT_COMMON_X86_SERIAL_CONSOLE_H__ */

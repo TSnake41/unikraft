@@ -27,7 +27,6 @@
 #include <uk/arch/x86_64.h>
 #include <x86/traps.h>
 #include <uk/asm/cfi.h>
-#include <uk/intctlr.h>
 #include <uk/lcpu.h>
 
 .altmacro
