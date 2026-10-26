@@ -984,6 +984,7 @@ static int blkfront_drv_init(struct uk_alloc *allocator)
 
 static const xenbus_dev_type_t blkfront_devtypes[] = {
 	xenbus_dev_vbd,
+	xenbus_dev_none
 };
 
 static struct xenbus_driver blkfront_driver = {

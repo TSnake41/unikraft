@@ -544,6 +544,7 @@ out:
 
 static const xenbus_dev_type_t p9front_devtypes[] = {
 	xenbus_dev_9pfs,
+	xenbus_dev_none
 };
 
 static struct xenbus_driver p9front_driver = {
