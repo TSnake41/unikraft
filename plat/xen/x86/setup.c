@@ -193,7 +193,7 @@ err:
 static void _libxenplat_x86bootinfo_setup(struct ukplat_bootinfo *bi)
 {
 	const char bl[] = "Xen";
-	const char bp[] = "PVH";
+	const char bp[] = "PV";
 
 	UK_ASSERT(bi);
 
