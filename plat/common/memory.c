@@ -202,7 +202,8 @@ static inline void overlapping_mrd_fixup(struct ukplat_memregion_list *list,
 		 * drop that part of the right region only
 		 */
 		} else {
-			mr->len -= ml->pbase + ml->len - mr->pbase;
+			mr->len -= ml->pbase + ml->pg_count * UK_PAGING_PAGE_SIZE -
+				   mr->pbase;
 			mr->pg_count = UK_PAGING_PAGE_COUNT(mr->len);
 			mr->pbase = ml->pbase + ml->pg_count * UK_PAGING_PAGE_SIZE;
 			mr->vbase = mr->pbase;
