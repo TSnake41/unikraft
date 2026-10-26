@@ -437,6 +437,7 @@ void pvh_entry(struct hvm_start_info *si)
 	reserve_ranges_insert(bi);
 
 	shared_info_init();
+	xen_time_boot_init();
 	start_info_init();
 
 	/* Set up events. The callback vector is only used after interrupts

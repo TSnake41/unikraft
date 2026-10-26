@@ -40,6 +40,7 @@
 #include <uk/plat/common/_time.h>
 #include <common/hypervisor.h>
 #include <common/events.h>
+#include <xen-x86/setup.h>
 #include <uk/lcpu.h>
 #include <uk/assert.h>
 #include <uk/arch/util.h>
@@ -141,11 +142,13 @@ static void get_time_values_from_xen(void)
 
 
 
-/* monotonic_clock(): returns # of nanoseconds passed since time_init()
- *		Note: This function is required to return accurate
- *		time even in the absence of multiple timer ticks.
+/* Xen system time when the guest booted. Xen system time counts from when
+ * the host booted.
  */
-__nsec ukplat_monotonic_clock(void)
+static __nsec system_time_base;
+
+/* Returns the current Xen system time. */
+static __nsec xen_system_time(void)
 {
 	uint64_t time;
 	uint32_t local_time_version;
@@ -160,6 +163,20 @@ __nsec ukplat_monotonic_clock(void)
 	} while (local_time_version != shadow.version);
 
 	return time;
+}
+
+void xen_time_boot_init(void)
+{
+	system_time_base = xen_system_time();
+}
+
+/* monotonic_clock(): returns # of nanoseconds passed since boot
+ *		Note: This function is required to return accurate
+ *		time even in the absence of multiple timer ticks.
+ */
+__nsec ukplat_monotonic_clock(void)
+{
+	return xen_system_time() - system_time_base;
 }
 
 static void update_wallclock(void)
@@ -177,7 +194,8 @@ static void update_wallclock(void)
 
 __nsec ukplat_wall_clock(void)
 {
-	__nsec ret = ukplat_monotonic_clock();
+	/* The wall clock is relative to the Xen system time */
+	__nsec ret = xen_system_time();
 
 	if (!wc_values_up_to_date())
 		update_wallclock();
@@ -193,7 +211,7 @@ void time_block_until(__snsec until)
 	UK_ASSERT(uk_lcpu_irqs_disabled());
 
 	if ((__snsec) ukplat_monotonic_clock() < until) {
-		HYPERVISOR_set_timer_op(until);
+		HYPERVISOR_set_timer_op(until + system_time_base);
 		uk_lcpu_halt_irq();
 		HYPERVISOR_set_timer_op(0);
 	}
@@ -202,7 +220,7 @@ void time_block_until(__snsec until)
 static void timer_handler(evtchn_port_t ev __unused,
 		struct uk_lcpu_regs *regs __unused, void *ign __unused)
 {
-	__nsec until = ukplat_monotonic_clock() + UKPLAT_TIME_TICK_NSEC;
+	__nsec until = xen_system_time() + UKPLAT_TIME_TICK_NSEC;
 
 	HYPERVISOR_set_timer_op(until);
 }

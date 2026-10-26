@@ -223,6 +223,7 @@ void _libxenplat_x86entry(void *start_info)
 	HYPERVISOR_start_info = (start_info_t *)start_info;
 
 	_init_shared_info(); /* remaps shared info */
+	xen_time_boot_init();
 
 	/* Set up events. */
 	init_events();

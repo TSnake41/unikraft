@@ -44,4 +44,7 @@ extern char _libxenplat_bootstack[];
 
 extern start_info_t *HYPERVISOR_start_info;
 
+/* Makes the monotonic clock start at boot. Requires the shared info page. */
+void xen_time_boot_init(void);
+
 #endif /* __SETUP_H__ */
