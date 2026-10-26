@@ -76,6 +76,11 @@
 #include <uk/boot/earlytab.h>
 #include <uk/prio.h>
 #include <uk/plat/common/bootinfo.h>
+#if defined(__x86_64__)
+#include <xen-x86/hypercall.h>
+#elif defined(__aarch64__)
+#include <xen-arm/hypercall.h>
+#endif
 
 __isr static __ssz console_out(struct uk_console *dev __unused, const char *str,
 			       __sz len)
