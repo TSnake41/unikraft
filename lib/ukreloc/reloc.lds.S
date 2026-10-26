@@ -7,8 +7,6 @@
 #include <uk/arch/limits.h> /* for __PAGE_SIZE */
 #include <uk/plat/common/common.lds.h> /* for UK_SEGMENT_DATA */
 
-#define UKRELOC_SIGNATURE_SIZE		4
-
 PHDRS
 {
 	dynamic PT_DYNAMIC;
@@ -20,8 +18,12 @@ SECTIONS
 	.uk_reloc :
 	{
 		_uk_reloc_start = .;
-		/* Start gathering static uk_reloc from the signature onwards */
-		. += UKRELOC_SIGNATURE_SIZE;
+		/* Start gathering static uk_reloc from the signature onwards.
+		 * Emit the placeholder for the signature as data so that the
+		 * section has contents (i.e., is not NOBITS) even if there is
+		 * no static uk_reloc. Otherwise, mkukreloc cannot fill it.
+		 */
+		LONG(0)
 		KEEP(*(.uk_reloc))
 	} UK_SEGMENT_DATA
 
