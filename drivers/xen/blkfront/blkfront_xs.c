@@ -41,6 +41,7 @@
 #include <uk/assert.h>
 #include <uk/xenbus/client.h>
 #include <uk/xenbus/xs.h>
+#include <xen/io/protocols.h>
 #if defined(__aarch64__)
 #include <xen-arm/mm.h>
 #endif
@@ -375,6 +376,16 @@ again:
 					err);
 			goto abort_transaction;
 		}
+	}
+
+	/* Backends assume the 32-bit x86 ABI for HVM guests unless told
+	 * otherwise
+	 */
+	err = xs_write(xbt, dev->xendev->nodename, "protocol",
+		       XEN_IO_PROTO_ABI_NATIVE);
+	if (err) {
+		uk_pr_err("Failed to write protocol: %d\n", err);
+		goto abort_transaction;
 	}
 
 	err = xs_transaction_end(xbt, 0);
