@@ -378,8 +378,10 @@ static int uk_9pfs_create_generic(struct vnode *dvp, const char *name,
 	/* Clone parent fid. */
 	fid = uk_9p_walk(dev, UK_9PFS_VFID(dvp), NULL);
 
+	/* Directories can only be created (and opened) for reading */
 	rc = uk_9p_create(dev, fid, name, uk_9pfs_perm_from_posix_mode(mode),
-			UK_9P_OTRUNC | UK_9P_OWRITE, NULL);
+			S_ISDIR(mode) ? UK_9P_OREAD :
+					UK_9P_OTRUNC | UK_9P_OWRITE, NULL);
 
 	uk_9pfid_put(fid);
 	return -rc;
