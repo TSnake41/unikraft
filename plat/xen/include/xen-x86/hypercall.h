@@ -31,12 +31,7 @@
 #ifndef __HYPERCALL_H__
 #define __HYPERCALL_H__
 
-#ifdef __X86_32__
-#include <xen-x86/hypercall32.h>
-#endif
-#ifdef __X86_64__
 #include <xen-x86/hypercall64.h>
-#endif
 #include <xen/xsm/flask_op.h>
 
 /*

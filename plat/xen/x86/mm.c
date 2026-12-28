@@ -77,9 +77,7 @@ static pgentry_t pt_prot[PAGETABLE_LEVELS] = {
     L1_PROT,
     L2_PROT,
     L3_PROT,
-#if defined(__x86_64__)
     L4_PROT,
-#endif
 };
 
 static void new_pt_frame(unsigned long *pt_pfn, unsigned long prev_l_mfn,
@@ -105,9 +103,7 @@ static void new_pt_frame(unsigned long *pt_pfn, unsigned long prev_l_mfn,
 #ifdef XEN_PARAVIRT
     /* Make PFN a page table page */
     tab = pt_base;
-#if defined(__x86_64__)
     tab = pte_to_virt(tab[l4_table_offset(pt_page)]);
-#endif
     tab = pte_to_virt(tab[l3_table_offset(pt_page)]);
 
     mmu_updates[0].ptr = (tab[l2_table_offset(pt_page)] & PAGE_MASK) +
@@ -175,7 +171,6 @@ void _init_mem_build_pagetable(unsigned long *start_pfn, unsigned long *max_pfn)
         tab = pt_base;
         pt_mfn = pfn_to_mfn(virt_to_pfn(pt_base));
 
-#if defined(__x86_64__)
         offset = l4_table_offset(start_address);
         /* Need new L3 pt frame */
         if ( !(tab[offset] & _PAGE_PRESENT) )
@@ -184,7 +179,6 @@ void _init_mem_build_pagetable(unsigned long *start_pfn, unsigned long *max_pfn)
         page = tab[offset];
         pt_mfn = pte_to_mfn(page);
         tab = to_virt(mfn_to_pfn(pt_mfn) << PAGE_SHIFT);
-#endif
         offset = l3_table_offset(start_address);
         /* Need new L2 pt frame */
         if ( !(tab[offset] & _PAGE_PRESENT) )
@@ -240,14 +234,12 @@ static pgentry_t *get_pte(unsigned long va)
 
 	tab = pt_base;
 
-#if defined(__x86_64__)
 	offset = l4_table_offset(va);
 	if (!(tab[offset] & _PAGE_PRESENT))
 		return NULL;
 
 	mfn = pte_to_mfn(tab[offset]);
 	tab = mfn_to_virt(mfn);
-#endif
 	offset = l3_table_offset(va);
 	if (!(tab[offset] & _PAGE_PRESENT))
 		return NULL;
@@ -281,7 +273,6 @@ static pgentry_t *need_pte(unsigned long va, struct uk_alloc *a)
 
 	tab = pt_base;
 	pt_mfn = virt_to_mfn(pt_base);
-#if defined(__x86_64__)
 	offset = l4_table_offset(va);
 	if (!(tab[offset] & _PAGE_PRESENT)) {
 		pt_pfn = virt_to_pfn(page_alloc(a, 1));
@@ -293,7 +284,6 @@ static pgentry_t *need_pte(unsigned long va, struct uk_alloc *a)
 
 	pt_mfn = pte_to_mfn(tab[offset]);
 	tab = mfn_to_virt(pt_mfn);
-#endif
 	offset = l3_table_offset(va);
 	if (!(tab[offset] & _PAGE_PRESENT)) {
 		pt_pfn = virt_to_pfn(page_alloc(a, 1));
@@ -572,12 +562,10 @@ void _init_mem_set_readonly(void *text, void *etext)
         tab = pt_base;
         mfn = pfn_to_mfn(virt_to_pfn(pt_base));
 
-#if defined(__x86_64__)
         offset = l4_table_offset(start_address);
         page = tab[offset];
         mfn = pte_to_mfn(page);
         tab = to_virt(mfn_to_pfn(mfn) << PAGE_SHIFT);
-#endif
         offset = l3_table_offset(start_address);
         page = tab[offset];
         mfn = pte_to_mfn(page);

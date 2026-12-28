@@ -26,20 +26,12 @@
 
 #include <xen-x86/setup.h>
 
-#ifdef __x86_64__
 #define mfn_to_pfn(_mfn) (((unsigned long *)HYPERVISOR_VIRT_START)[(_mfn)])
-#else
-#define mfn_to_pfn(_mfn) (((unsigned long *)MACH2PHYS_VIRT_START)[(_mfn)])
-#endif
 #define pfn_to_mfn(_pfn) (phys_to_machine_mapping[(_pfn)])
 
 /* for P2M */
 #ifdef CONFIG_XEN_PV_BUILD_P2M
-#ifdef __x86_64__
 #define P2M_SHIFT       9
-#else
-#define P2M_SHIFT       10
-#endif
 #define P2M_ENTRIES     (1UL << P2M_SHIFT)
 #define P2M_MASK        (P2M_ENTRIES - 1)
 #define L1_P2M_SHIFT    P2M_SHIFT

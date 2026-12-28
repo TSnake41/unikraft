@@ -36,7 +36,7 @@
 #ifndef _EVENTS_H_
 #define _EVENTS_H_
 
-#if defined(__X86_32__) || defined(__x86_64__)
+#ifdef __x86_64__
 #include <xen-x86/hypercall.h>
 #include <xen-x86/traps.h>
 #elif (defined __ARM_32__) || (defined __ARM_64__)

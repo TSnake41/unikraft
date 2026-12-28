@@ -83,8 +83,6 @@
 
 #define L1_PAGETABLE_SHIFT      12
 
-#if defined(__x86_64__)
-
 #define L2_PAGETABLE_SHIFT      21
 #define L3_PAGETABLE_SHIFT      30
 #define L4_PAGETABLE_SHIFT      39
@@ -119,8 +117,6 @@ typedef unsigned long pgentry_t;
 
 #define DEMAND_MAP_PAGES        CONST(0x8000000)
 #define HEAP_PAGES_MAX          CONST(0x8000000)
-
-#endif
 
 #ifndef CONFIG_HAVE_LIBC
 #define HEAP_PAGES 0
@@ -214,11 +210,7 @@ static __inline__ paddr_t machine_to_phys(maddr_t machine)
 #define pte_to_mfn(_pte)           (((_pte) & (PADDR_MASK&PAGE_MASK)) >> L1_PAGETABLE_SHIFT)
 #define pte_to_virt(_pte)          to_virt(mfn_to_pfn(pte_to_mfn(_pte)) << PAGE_SHIFT)
 
-#ifdef __x86_64__
 #define virtual_to_l3(_virt)	   ((pgentry_t *)pte_to_virt(pt_base[l4_table_offset(_virt)]))
-#else
-#define virtual_to_l3(_virt)	   pt_base
-#endif
 
 #define virtual_to_l2(_virt)	   ({ \
 	unsigned long __virt2 = (_virt); \
