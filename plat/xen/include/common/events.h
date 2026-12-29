@@ -62,6 +62,11 @@ int do_event(evtchn_port_t port, struct uk_lcpu_regs *regs);
 evtchn_port_t bind_virq(uint32_t virq, evtchn_handler_t handler, void *data);
 evtchn_port_t bind_pirq(uint32_t pirq, int will_share,
 			evtchn_handler_t handler, void *data);
+
+/*
+ * Register a handler for <port>. If the port is not below
+ * CONFIG_XEN_MAX_EVTCHN, it is closed and -1 is returned.
+ */
 evtchn_port_t bind_evtchn(evtchn_port_t port, evtchn_handler_t handler,
 			  void *data);
 void unbind_evtchn(evtchn_port_t port);

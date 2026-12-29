@@ -32,6 +32,7 @@
  * Deals with events received on event channels
  * Ported from Mini-OS
  */
+#include <errno.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <common/hypervisor.h>
@@ -130,6 +131,20 @@ int do_event(evtchn_port_t port, struct uk_lcpu_regs *regs)
 evtchn_port_t bind_evtchn(evtchn_port_t port, evtchn_handler_t handler,
 			  void *data)
 {
+	struct evtchn_close close;
+	int rc;
+
+	if (unlikely(port >= NR_EVS)) {
+		uk_pr_err("Port %u is above the limit of %d event channels\n",
+			  port, NR_EVS);
+		close.port = port;
+		rc = HYPERVISOR_event_channel_op(EVTCHNOP_close, &close);
+		if (rc)
+			uk_pr_warn("close_port %u failed rc=%d. ignored\n",
+				   port, rc);
+		return -1;
+	}
+
 	if (ev_actions[port].handler != default_handler)
 		uk_pr_warn("Handler for port %d already registered, replacing\n",
 			   port);
@@ -179,8 +194,7 @@ evtchn_port_t bind_virq(uint32_t virq, evtchn_handler_t handler, void *data)
 			  virq, rc);
 		return -1;
 	}
-	bind_evtchn(op.port, handler, data);
-	return op.port;
+	return bind_evtchn(op.port, handler, data);
 }
 
 evtchn_port_t bind_pirq(uint32_t pirq, int will_share,
@@ -199,8 +213,7 @@ evtchn_port_t bind_pirq(uint32_t pirq, int will_share,
 			  pirq, rc);
 		return -1;
 	}
-	bind_evtchn(op.port, handler, data);
-	return op.port;
+	return bind_evtchn(op.port, handler, data);
 }
 
 /*
@@ -264,6 +277,8 @@ int evtchn_alloc_unbound(domid_t pal, evtchn_handler_t handler,
 	}
 
 	*port = bind_evtchn(op.port, handler, data);
+	if (unlikely(*port == (evtchn_port_t)-1))
+		return -ENOSPC;
 
 	return rc;
 }
@@ -289,6 +304,8 @@ int evtchn_bind_interdomain(domid_t pal, evtchn_port_t remote_port,
 
 	port = op.local_port;
 	*local_port = bind_evtchn(port, handler, data);
+	if (unlikely(*local_port == (evtchn_port_t)-1))
+		return -ENOSPC;
 
 	return rc;
 }

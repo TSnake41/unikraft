@@ -218,6 +218,8 @@ void ukplat_time_init(void)
 {
 	uk_pr_debug("Initializing timer interface\n");
 	port = bind_virq(VIRQ_TIMER, &timer_handler, NULL);
+	if (unlikely(port == (evtchn_port_t)-1))
+		UK_CRASH("Failed to bind the timer event channel\n");
 	unmask_evtchn(port);
 }
 
@@ -239,6 +241,8 @@ void suspend_time(void)
 void resume_time(void)
 {
 	port = bind_virq(VIRQ_TIMER, &timer_handler, NULL);
+	if (unlikely(port == (evtchn_port_t)-1))
+		UK_CRASH("Failed to bind the timer event channel\n");
 	unmask_evtchn(port);
 }
 #endif
