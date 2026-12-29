@@ -71,4 +71,22 @@ config XEN_PV_BUILD_P2M
 		Create and initialize physical to machine (p2m) table on a PV
 		xen host
 
+config XEN_MAX_EVTCHN
+	int "Maximum event channel count"
+	default 1024
+	range 16 4096
+	help
+		Number of event channel ports the guest can handle. Valid
+		ports are below this value. Each one takes 24 bytes of
+		static memory (24 KiB for 1024, 96 KiB for 4096).
+
+		The upper bound of 4096 is the limit of the 2-level event
+		channel ABI.
+
+		The toolstack also limits the event channels of a domain.
+		With xl, the default limit is 1023: to use more, set
+		max_event_channels in the domain configuration.
+
+		If unsure, keep the default.
+
 endif

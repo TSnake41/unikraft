@@ -50,7 +50,7 @@
 #include <xen-arm/smp.h>
 #endif
 
-#define NR_EVS 1024
+#define NR_EVS CONFIG_XEN_MAX_EVTCHN
 
 UK_EVENT(UKPLAT_EVENT_IRQ);
 
@@ -70,7 +70,7 @@ static ev_action_t ev_actions[NR_EVS];
 static void default_handler(evtchn_port_t port, struct uk_lcpu_regs *regs,
 			    void *data);
 
-static unsigned long bound_ports[NR_EVS/(8*sizeof(unsigned long))];
+static unsigned long bound_ports[UK_BITS_TO_LONGS(NR_EVS)];
 
 void unbind_all_ports(void)
 {
