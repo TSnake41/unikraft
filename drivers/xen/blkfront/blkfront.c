@@ -724,7 +724,6 @@ static struct uk_blkdev_queue *blkfront_queue_setup(struct uk_blkdev *blkdev,
 			&queue->evtchn);
 	if (err) {
 		uk_pr_err("Failed to create event-channel: %d.\n", err);
-		err *= -1;
 		goto err_out;
 	}
 
