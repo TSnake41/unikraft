@@ -79,17 +79,15 @@ void unbind_all_ports(void)
 	shared_info_t *s = HYPERVISOR_shared_info;
 	vcpu_info_t   *vcpu_info = &s->vcpu_info[cpu];
 
-	for (i = 0; i < NR_EVS; i++) {
-#if 0 /* TODO revisit after enabling console and xenbus */
+	uk_for_each_set_bit(i, bound_ports, NR_EVS) {
+	#if 0 /* TODO revisit after enabling console and xenbus */
 		if (i == start_info.console.domU.evtchn ||
 			i == start_info.store_evtchn)
 			continue;
 #endif
 
-		if (__uk_test_and_clear_bit(i, bound_ports)) {
-			uk_pr_warn("Port %d still bound!\n", i);
-			unbind_evtchn(i);
-		}
+		uk_pr_warn("Port %d still bound!\n", i);
+		unbind_evtchn(i);
 	}
 	vcpu_info->evtchn_upcall_pending = 0;
 	vcpu_info->evtchn_pending_sel = 0;
@@ -139,7 +137,7 @@ evtchn_port_t bind_evtchn(evtchn_port_t port, evtchn_handler_t handler,
 	ev_actions[port].data = data;
 	uk_arch_wmb();
 	ev_actions[port].handler = handler;
-	__uk_set_bit(port, bound_ports);
+	uk_set_bit(port, bound_ports);
 
 	return port;
 }
@@ -157,7 +155,7 @@ void unbind_evtchn(evtchn_port_t port)
 	ev_actions[port].handler = default_handler;
 	uk_arch_wmb();
 	ev_actions[port].data = NULL;
-	__uk_clear_bit(port, bound_ports);
+	uk_clear_bit(port, bound_ports);
 
 	close.port = port;
 	rc = HYPERVISOR_event_channel_op(EVTCHNOP_close, &close);
