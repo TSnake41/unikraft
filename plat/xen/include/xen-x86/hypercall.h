@@ -30,7 +30,6 @@
 #include <uk/plat/memory.h>
 #include <xen/xen.h>
 #include <xen/sched.h>
-#include <xen/xsm/flask_op.h>
 
 #define STACK_SIZE_PAGE_ORDER  __STACK_SIZE_PAGE_ORDER
 #define STACK_SIZE             __STACK_SIZE
@@ -334,11 +333,6 @@ static inline unsigned long
 HYPERVISOR_hvm_op(int op, void *arg)
 {
 	return _hypercall2(unsigned long, hvm_op, op, arg);
-}
-
-static inline int HYPERVISOR_xsm_op(struct xen_flask_op *op)
-{
-	return _hypercall1(int, xsm_op, op);
 }
 
 #endif /* __HYPERCALL_H__ */

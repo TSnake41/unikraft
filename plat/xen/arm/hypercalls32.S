@@ -62,4 +62,3 @@ _hypercall3(vcpu_op);
 _hypercall1(sysctl);
 _hypercall1(domctl);
 _hypercall2(hvm_op);
-_hypercall1(xsm_op);

@@ -87,7 +87,3 @@ ENTRY(HYPERVISOR_vcpu_op)
     hypercall __HYPERVISOR_vcpu_op
 ENDPROC(HYPERVISOR_vcpu_op)
 
-ENTRY(HYPERVISOR_xsm_op)
-    hypercall __HYPERVISOR_xsm_op
-ENDPROC(HYPERVISOR_xsm_op)
-

@@ -39,7 +39,6 @@
 #include <xen/xen.h>
 #include <xen/sched.h>
 #include <xen/nmi.h>
-#include <xen/xsm/flask_op.h>
 
 int HYPERVISOR_sched_op(int cmd, void *arg);
 
@@ -69,7 +68,5 @@ int HYPERVISOR_sysctl(unsigned long op);
 int HYPERVISOR_domctl(unsigned long op);
 
 int HYPERVISOR_hvm_op(unsigned long op, void *arg);
-
-int HYPERVISOR_xsm_op(struct xen_flask_op *);
 
 #endif /* __HYPERCALL_ARM_H__ */
