@@ -31,7 +31,7 @@
 
 #include <common/hypervisor.h>
 #include <common/events.h>
-#if (defined __X86_32__) || (defined __X86_64__)
+#ifdef __X86_64__
 #include <xen-x86/smp.h>
 #elif (defined __ARM_32__) || (defined __ARM_64__)
 #include <xen-arm/smp.h>
@@ -61,7 +61,7 @@ void do_hypervisor_callback(struct uk_lcpu_regs *regs)
 
 	vcpu_info->evtchn_upcall_pending = 0;
 /* NB x86. No need for a barrier here -- XCHG is a barrier on x86. */
-#if !(defined __X86_32__ || defined __X86_64__)
+#ifndef __X86_64__
 	/* Clear master flag /before/ clearing selector flag. */
 	uk_arch_wmb();
 #endif

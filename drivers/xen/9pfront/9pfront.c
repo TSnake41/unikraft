@@ -46,7 +46,7 @@
 #include <uk/9preq.h>
 #include <uk/9pdev_trans.h>
 #include <uk/plat/spinlock.h>
-#if defined(__i386__) || defined(__x86_64__)
+#ifdef __x86_64__
 #include <xen-x86/mm.h>
 #elif defined(__aarch64__)
 #include <xen-arm/mm.h>

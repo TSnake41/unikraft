@@ -46,7 +46,7 @@
 #include <uk/arch/spinlock.h>
 #include <common/events.h>
 #include <common/hypervisor.h>
-#if defined(__i386__) || defined(__x86_64__)
+#ifdef __x86_64__
 #include <xen-x86/mm.h>
 #include <xen-x86/setup.h>
 #elif defined(__aarch64__)
@@ -605,7 +605,7 @@ int xs_comms_init(void)
 	xsh.thread = thread;
 
 	xsh.evtchn = HYPERVISOR_start_info->store_evtchn;
-#if defined(__i386__) || defined(__x86_64__)
+#ifdef __x86_64__
 	xsh.buf = mfn_to_virt(HYPERVISOR_start_info->store_mfn);
 #elif defined(__aarch64__)
 	xsh.buf = (struct xenstore_domain_interface *)

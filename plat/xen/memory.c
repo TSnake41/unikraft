@@ -37,7 +37,7 @@
 #if CONFIG_LIBXENGNTTAB
 #include <uk/xen/gnttab.h>
 #endif /* CONFIG_LIBXENGNTTAB */
-#if (defined __X86_32__) || (defined __X86_64__)
+#ifdef __X86_64__
 #include <xen-x86/setup.h>
 #include <xen-x86/mm_pv.h>
 #elif (defined __ARM_32__) || (defined __ARM_64__)

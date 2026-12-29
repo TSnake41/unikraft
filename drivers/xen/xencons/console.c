@@ -87,7 +87,7 @@
 #include <common/hypervisor.h>
 #include <xen/xen.h>
 
-#if (defined __X86_32__) || (defined __X86_64__)
+#ifdef __X86_64__
 #include <xen-x86/setup.h>
 #include <xen-x86/mm.h>
 #elif (defined __ARM_32__) || (defined __ARM_64__)

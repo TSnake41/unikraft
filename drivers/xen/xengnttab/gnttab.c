@@ -26,7 +26,7 @@
 #include <uk/lcpu.h>
 #include <uk/semaphore.h>
 #include <uk/xen/gnttab.h>
-#if defined(__i386__) || defined(__x86_64__)
+#ifdef __x86_64__
 #include <xen-x86/mm.h>
 
 #include <xen-x86/hypercall.h>

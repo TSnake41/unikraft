@@ -40,7 +40,7 @@
 #include <uk/alloc.h>
 #include <uk/netdev_driver.h>
 #include <uk/plat/xen/except.h>
-#if defined(__i386__) || defined(__x86_64__)
+#ifdef __x86_64__
 #include <xen-x86/mm.h>
 #elif defined(__aarch64__)
 #include <xen-arm/mm.h>

@@ -40,7 +40,7 @@
 #include <uk/arch/limits.h>
 #include <uk/paging.h>
 #include <uk/blkdev_driver.h>
-#if defined(__i386__) || defined(__x86_64__)
+#ifdef __x86_64__
 #include <xen-x86/mm.h>
 #include <xen-x86/mm_pv.h>
 #elif defined(__aarch64__)
